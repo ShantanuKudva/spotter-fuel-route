@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>{{ plan.start }} to {{ plan.finish }}</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>body { margin: 0; font-family: sans-serif; } #map { height: 90vh; } p { margin: 10px; }</style>
+</head>
+<body>
+  <p><b>{{ plan.start }} &rarr; {{ plan.finish }}</b>: {{ plan.distance_miles }} miles,
+     {{ plan.fuel_stops|length }} fuel stops, total ${{ plan.total_fuel_cost }}</p>
+  <div id="map"></div>
+  {{ plan|json_script:"plan" }}
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const plan = JSON.parse(document.getElementById("plan").textContent);
+    const map = L.map("map");
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(map);
+    const line = L.polyline(plan.route, { color: "blue" }).addTo(map);
+    plan.fuel_stops.forEach((s, i) =>
+      L.marker([s.lat, s.lon]).addTo(map)
+        .bindPopup(`${i + 1}. ${s.name}<br>${s.gallons} gal at $${s.price} = $${s.cost}`));
+    map.fitBounds(line.getBounds());
+  </script>
+</body>
+</html>
